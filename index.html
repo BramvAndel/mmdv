@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>try{var t=JSON.parse(localStorage.getItem("mmdv")||"{}").theme||"dark";if(t==="system")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MMDV</title>
+</head>
+<body class="no-doc">
+  <header id="bar">
+    <div class="group left">
+      <button class="icon" id="toggleSide" title="Toggle sidebar (Ctrl+B)" aria-label="Toggle sidebar" hidden>
+        <svg viewBox="0 0 16 16"><rect class="pane" x="2" y="3" width="4" height="10" rx="1.5"/><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M6 3v10"/></svg>
+      </button>
+      <button class="text" id="open" title="Open file (Ctrl+O)">Open file</button>
+      <button class="text" id="folder" title="Open folder">Open folder</button>
+      <button class="text" id="save" title="Save (Ctrl+S)">Save</button>
+    </div>
+    <div id="crumb">
+      <button class="icon" id="back" title="Back (Alt+Left)" aria-label="Back" disabled>
+      <svg viewBox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"/></svg>
+      </button>
+      <button class="icon" id="forward" title="Forward (Alt+Right)" aria-label="Forward" disabled>
+      <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </button>
+      <span id="name">untitled.md</span><span id="dirty" title="Unsaved changes" hidden></span>
+      </div>
+    <div class="group right">
+      <button class="text" id="sync" title="Sync scrolling (Alt+S)"><i class="dot"></i>Sync scroll</button>
+      <button class="icon" id="settings" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 16 16"><path d="M2 4.5h12M2 11.5h12"/><circle cx="10" cy="4.5" r="1.7" class="f"/><circle cx="6" cy="11.5" r="1.7" class="f"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="main" data-mode="preview">
+    <aside id="side" hidden></aside>
+    <div id="grip" class="grip" title="Drag to resize · double-click to reset" role="separator" aria-orientation="vertical" hidden></div>
+    <div id="work">
+      <div id="panes">
+        <section id="pane-preview"><div id="preview"></div></section>
+        <div id="grip2" class="grip" title="Drag to resize · double-click to reset" role="separator" aria-orientation="vertical"></div>
+        <section id="pane-source"><div id="source"></div></section>
+      </div>
+    </div>
+    <div id="empty">
+      <div class="logo">MMDV</div>
+      <div class="cta">
+        <button id="e-open">Open file</button>
+        <button id="e-folder">Open folder</button>
+        <button id="e-new">New</button>
+      </div>
+      <p class="hint">or drop a .md file anywhere</p>
+    </div>
+  </main>
+    <div class="seg island" id="modes" role="tablist">
+    <button data-mode="preview" title="Preview (Ctrl+E to cycle)">Preview</button>
+    <button data-mode="split" title="Split">Split</button>
+    <button data-mode="source" title="Source">Source</button>
+  </div>
+  <dialog id="dlg" aria-labelledby="dlg-title">
+    <header>
+      <h2 id="dlg-title">Settings</h2>
+      <button class="icon" id="close" title="Close (Esc)" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    </header>
+    <div class="body">
+      <section>
+        <h3>Appearance</h3>
+        <div class="group-box">
+          <div class="row stack">
+            <div class="lbl">Theme<small>Light, dark, or follow your system</small></div>
+            <div class="theme" id="theme" role="radiogroup" aria-label="Theme">
+        <button role="radio" data-theme="light"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>Light</button>
+        <button role="radio" data-theme="dark"><svg viewBox="0 0 16 16"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg>Dark</button>
+        <button role="radio" data-theme="system"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8.2" rx="1"/><path d="M5.5 13.5h5M8 11.2v2.3"/></svg>System</button>
+      </div>
+          </div>
+          <div class="row stack">
+            <div class="lbl">Sidebar position<small>Which side the file list sits on</small></div>
+            <div class="theme two" id="sidepos" role="radiogroup" aria-label="Sidebar position">
+              <button role="radio" data-pos="left"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.2"/><path d="M6 3v10"/></svg>Left</button>
+              <button role="radio" data-pos="right"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.2"/><path d="M10 3v10"/></svg>Right</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h3>Editor</h3>
+        <div class="group-box">
+          <label class="row switch">
+            <span class="lbl">Autosave<small id="autohint">Saves 1 second after you stop typing</small></span>
+            <input type="checkbox" id="autosave" /><i></i>
+          </label>
+        </div>
+      </section>
+      <section>
+        <h3>Keyboard shortcuts<button class="linkbtn" id="keysReset" hidden>Reset all</button></h3>
+        <dl class="keys group-box" id="keys"></dl>
+        <p class="keynote" id="keynote" aria-live="polite">Click a shortcut to change it. Backspace clears it, Esc cancels.</p>
+      </section>
+    </div>
+  </dialog>
+  <div id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastUndo" class="text">Undo</button></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
