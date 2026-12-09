@@ -1,8 +1,13 @@
 // Customizable keyboard shortcuts: action list, defaults, and key-combo helpers.
-export type ActionId = "newFile" | "newFolder" | "rename" | "delete" | "open" | "save" | "cycle" | "cycleBack" | "sync" | "sidebar" | "back" | "forward";
+export type ActionId = "switcher" | "newTab" | "closeTab" | "nextTab" | "prevTab" | "newFile" | "newFolder" | "rename" | "delete" | "open" | "save" | "cycle" | "cycleBack" | "sync" | "sidebar" | "back" | "forward";
 
 export const ACTIONS: { id: ActionId; label: string; def: string }[] = [
   { id: "open", label: "Open file", def: "Ctrl+O" },
+  { id: "switcher", label: "Go to file", def: "Ctrl+P" },
+  { id: "newTab", label: "New untitled document", def: "Ctrl+T" },
+  { id: "closeTab", label: "Close tab", def: "Ctrl+W" },
+  { id: "nextTab", label: "Next tab", def: "Ctrl+Tab" },
+  { id: "prevTab", label: "Previous tab", def: "Ctrl+Shift+Tab" },
   { id: "newFile", label: "New file", def: "Ctrl+N" },
   { id: "newFolder", label: "New folder", def: "Ctrl+Shift+N" },
   { id: "rename", label: "Rename file / folder", def: "F2" },

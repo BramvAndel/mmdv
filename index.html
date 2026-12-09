@@ -36,13 +36,13 @@
     <aside id="side" hidden></aside>
     <div id="grip" class="grip" title="Drag to resize · double-click to reset" role="separator" aria-orientation="vertical" hidden></div>
     <div id="work">
+      <div id="tabs" role="tablist" aria-label="Open documents" hidden></div>
       <div id="panes">
         <section id="pane-preview"><div id="preview"></div></section>
         <div id="grip2" class="grip" title="Drag to resize · double-click to reset" role="separator" aria-orientation="vertical"></div>
         <section id="pane-source"><div id="source"></div></section>
       </div>
-    </div>
-    <div id="empty">
+      <div id="empty">
       <div class="logo">MMDV</div>
       <div class="cta">
         <button id="e-open">Open file</button>
@@ -51,12 +51,29 @@
       </div>
       <p class="hint">or drop a .md file anywhere</p>
     </div>
+    </div>
   </main>
     <div class="seg island" id="modes" role="tablist">
     <button data-mode="preview" title="Preview (Ctrl+E to cycle)">Preview</button>
     <button data-mode="split" title="Split">Split</button>
     <button data-mode="source" title="Source">Source</button>
   </div>
+  <dialog id="qs" aria-label="Go to file">
+    <input id="qs-in" type="text" placeholder="Go to file…" autocomplete="off" spellcheck="false" aria-controls="qs-list" />
+    <ul id="qs-list" role="listbox"></ul>
+  </dialog>
+  <dialog id="ask" aria-labelledby="ask-title">
+    <div class="ask-body">
+      <h2 id="ask-title"></h2>
+      <p id="ask-msg"></p>
+      <ul id="ask-list"></ul>
+    </div>
+    <div class="ask-actions">
+      <button id="ask-cancel" class="ghost">Cancel</button>
+      <button id="ask-discard">Don't save</button>
+      <button id="ask-save" class="primary">Save</button>
+    </div>
+  </dialog>
   <dialog id="dlg" aria-labelledby="dlg-title">
     <header>
       <h2 id="dlg-title">Settings</h2>
@@ -89,6 +106,10 @@
           <label class="row switch">
             <span class="lbl">Autosave<small id="autohint">Saves 1 second after you stop typing</small></span>
             <input type="checkbox" id="autosave" /><i></i>
+          </label>
+          <label class="row switch" id="restoreRow" hidden>
+            <span class="lbl">Reopen tabs on launch<small>Brings back your folders and files the next time you start MMDV</small></span>
+            <input type="checkbox" id="restore" /><i></i>
           </label>
         </div>
       </section>
