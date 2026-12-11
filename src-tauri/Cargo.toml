@@ -1,6 +1,6 @@
 [package]
 name = "mmdv"
-version = "0.2.0"
+version = "0.3.0"
 description = "Minimal markdown viewer/editor"
 edition = "2021"
 
@@ -14,6 +14,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
 trash = "5.4.0"
 
 [profile.release]

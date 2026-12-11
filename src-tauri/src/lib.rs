@@ -123,6 +123,16 @@ fn list_md(dir: String) -> Result<Vec<String>, String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // a second launch (e.g. double-clicking another .md file) hands its files to the window that is already open
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            use tauri::{Emitter, Manager};
+            let paths: Vec<String> = args.into_iter().skip(1).filter(|a| !a.starts_with('-') && Path::new(a).exists()).collect();
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.unminimize();
+                let _ = w.set_focus();
+                let _ = w.emit("open-paths", paths);
+            }
+        }))
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![read_text, write_text, is_dir, launch_path, list_md, create_file, create_dir, trash_path, restore_path, rename_path])
         .run(tauri::generate_context!())

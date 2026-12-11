@@ -1335,6 +1335,43 @@ async function restoreSession() {
   if (pick) activate(pick, "none"); else { renderTree(); refreshAll(); }
 }
 
+// --- live reload: pick up changes made to open files (and new files in folders) by other programs ---
+async function diskText(d: Doc): Promise<string | null> {
+  try {
+    if (d.path && isTauri) return await tauriInvoke<string>("read_text", { path: d.path });
+    const w = wsById(d.wsId);
+    const e = w && d.rel ? w.files.get(d.rel) : null;
+    if (e) return await e.getText();
+    if (d.fsHandle) return await (await d.fsHandle.getFile()).text();
+  } catch { /* file is gone or locked: leave the open copy alone */ }
+  return null;
+}
+let watching = false;
+async function checkDisk() {
+  if (watching || document.hidden) return;
+  watching = true;
+  try {
+    for (const d of [...docs]) {
+      if (isDirty(d) || !docs.includes(d)) continue; // never overwrite unsaved edits
+      const t = await diskText(d);
+      if (t === null || t === d.savedText || isDirty(d)) continue;
+      d.text = d.savedText = t; d.cmState = undefined;
+      if (d === doc) { stash(d); paintDoc(d); toast(`${d.name} updated from disk`); }
+    }
+    let treeChanged = false;
+    for (const w of [...wss]) {
+      if (w.root?.kind !== "tauri" || pending?.ws === w.id || renaming?.ws === w.id) continue;
+      const next = await folderEntries(w.root.path).catch(() => null);
+      if (!next) continue;
+      const a = [...next.keys()].sort().join("\n"), b = [...w.files.keys()].sort().join("\n");
+      if (a !== b) { const keep = ws; useWs(w); replaceFiles(next); useWs(keep); treeChanged = true; }
+    }
+    if (treeChanged) renderTree();
+  } finally { watching = false; }
+}
+window.setInterval(checkDisk, 2000);
+window.addEventListener("focus", () => void checkDisk());
+
 // --- wire up ---
 $("open").onclick = open;
 $("e-open").onclick = open;
@@ -1687,6 +1724,16 @@ async function initTauri() {
     ev.preventDefault();
     saveSession(); // remember the tabs before anything is asked or closed
     if (await closeMany([...docs])) { sessionLocked = true; await getCurrentWindow().destroy(); }
+  });
+  // another launch of MMDV (double-clicking a .md file) forwards its files here instead of opening a second window
+  const { listen } = await import("@tauri-apps/api/event");
+  await listen<string[]>("open-paths", async (ev) => {
+    for (const p of ev.payload) {
+      try {
+        if (await tauriInvoke<boolean>("is_dir", { path: p })) await folderAdded(await addTauriFolder(p));
+        else await openFilePath(p);
+      } catch (err) { console.error(err); }
+    }
   });
   if (settings.restore !== false) await restoreSession();
   const launch = await tauriInvoke<string | null>("launch_path");
